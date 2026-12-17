@@ -6,6 +6,7 @@ package cmd
 
 import (
 	"github.com/siyuan-community/siyuan/kernel/cache"
+	"github.com/siyuan-community/siyuan/kernel/flashcard"
 	"github.com/siyuan-community/siyuan/kernel/job"
 	"github.com/siyuan-community/siyuan/kernel/model"
 	"github.com/siyuan-community/siyuan/kernel/plugin"
@@ -68,8 +69,12 @@ var serveCmd = &cobra.Command{
 		model.BootSyncData()
 		model.CleanupEmptyPluginStorageDirs()
 		model.InitBoxes()
-		model.LoadFlashcards()
+		stop := flashcard.StartStartupPhase("after_notebooks")
+		model.StartFlashcardLoading()
+		stopOCR := flashcard.StartStartupPhase("ocr_text_load")
 		util.LoadAssetsTexts()
+		stopOCR()
+		stop()
 
 		util.SetBooted()
 		util.PushClearAllMsg()

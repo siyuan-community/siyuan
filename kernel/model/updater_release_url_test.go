@@ -23,7 +23,7 @@ func TestInstallPackageReleaseURL(t *testing.T) {
 			key := "v" + version
 			t.Cleanup(func() { updateReleaseURLs.Delete(key) })
 			for _, suffix := range []string{"win.exe", "win-arm64.exe", "mac.dmg", "mac-arm64.dmg"} {
-				installer := filepath.Join(t.TempDir(), "siyuan-"+version+"-"+suffix)
+				installer := filepath.Join(t.TempDir(), "siyuan-CE-v"+version+"-"+suffix)
 				if got := GetInstallPackageReleaseURL(installer); got != githubReleaseURLPrefix+version {
 					t.Fatalf("restart fallback: %q", got)
 				}
@@ -34,22 +34,22 @@ func TestInstallPackageReleaseURL(t *testing.T) {
 			if version == "99.3.0" {
 				want = announcement
 			}
-			if got := GetInstallPackageReleaseURL("siyuan-" + version + "-win.exe"); got != want {
+			if got := GetInstallPackageReleaseURL("siyuan-CE-v" + version + "-win.exe"); got != want {
 				t.Fatalf("cached announcement: %q", got)
 			}
-			if got := GetInstallPackageReleaseURL("siyuan-99.4.0-win.exe"); got != githubReleaseURLPrefix+"99.4.0" {
+			if got := GetInstallPackageReleaseURL("siyuan-CE-v99.4.0-win.exe"); got != githubReleaseURLPrefix+"99.4.0" {
 				t.Fatalf("another version reused the announcement: %q", got)
 			}
 		})
 	}
-	for _, installer := range []string{"", "installer", "siyuan-latest-win.exe", "siyuan-99.0.0.zip"} {
+	for _, installer := range []string{"", "installer", "siyuan-CE-vlatest-win.exe", "siyuan-CE-v99.0.0.zip"} {
 		if got := GetInstallPackageReleaseURL(installer); got != "" {
 			t.Fatalf("invalid installer %q has announcement %q", installer, got)
 		}
 	}
 	for _, unsafe := range []string{"javascript:alert(1)", "/relative", "https://", "https://bad host/"} {
 		rememberUpdateReleaseURL(&updateRelease{Version: "99.5.0", ReleaseURL: unsafe})
-		if got := GetInstallPackageReleaseURL("siyuan-99.5.0-win.exe"); got != githubReleaseURLPrefix+"99.5.0" {
+		if got := GetInstallPackageReleaseURL("siyuan-CE-v99.5.0-win.exe"); got != githubReleaseURLPrefix+"99.5.0" {
 			t.Fatalf("unsafe announcement: %q", got)
 		}
 	}
@@ -123,7 +123,7 @@ func TestInstallPackageUsesLocalizedReleaseAnnouncement(t *testing.T) {
 	} {
 		Conf.Lang = test.lang
 		rememberUpdateReleaseURL(&updateRelease{Version: "99.7.0", ReleaseURL: getStableReleaseURL(result, "99.7.0")})
-		if got := GetInstallPackageReleaseURL("siyuan-99.7.0-win.exe"); got != test.want {
+		if got := GetInstallPackageReleaseURL("siyuan-CE-v99.7.0-win.exe"); got != test.want {
 			t.Fatalf("locale %q: got %q, want %q", test.lang, got, test.want)
 		}
 	}
@@ -150,7 +150,7 @@ func TestPrereleaseInstallerUsesGitHubAnnouncement(t *testing.T) {
 	if _, err := getUpdateRelease(false); err != nil {
 		t.Fatal(err)
 	}
-	if got := GetInstallPackageReleaseURL("siyuan-99.6.0-beta.3-win.exe"); got != githubReleaseURLPrefix+"99.6.0-beta.3" {
+	if got := GetInstallPackageReleaseURL("siyuan-CE-v99.6.0-beta.3-win.exe"); got != githubReleaseURLPrefix+"99.6.0-beta.3" {
 		t.Fatalf("unexpected prerelease announcement: %q", got)
 	}
 }
