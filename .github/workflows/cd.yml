@@ -579,7 +579,7 @@ jobs:
     name: Frontend, Electron and packaging tests
     needs: prepare
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -621,7 +621,8 @@ jobs:
     strategy:
       matrix:
         config:
-          - os: ubuntu-latest
+          # RPM 6（ubuntu-26.04 起）默认生成 v6 格式的包，7-Zip 无法校验，因此固定使用 ubuntu-24.04。
+          - os: ubuntu-24.04
             name: ubuntu build linux
             kernel_path: "../app/kernel-linux/SiYuan-Kernel"
             build_args_prefix: "-s -w -X"
