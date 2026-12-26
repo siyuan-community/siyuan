@@ -387,7 +387,7 @@ func checkFileSysStatus() {
 
 		for range 32 {
 			renamed := tmp + "_renamed"
-			if err = os.Rename(tmp, renamed); err != nil {
+			if err = renameFileSysProbe(tmp, renamed); err != nil {
 				ReportFileSysFatalError(fileSysStatusCheckError(err))
 				break
 			}
@@ -405,7 +405,7 @@ func checkFileSysStatus() {
 				return
 			}
 
-			if err = os.Rename(renamed, tmp); err != nil {
+			if err = renameFileSysProbe(renamed, tmp); err != nil {
 				ReportFileSysFatalError(fileSysStatusCheckError(err))
 				return
 			}
